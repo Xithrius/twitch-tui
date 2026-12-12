@@ -1,4 +1,5 @@
 use color_eyre::{Result, eyre::ContextCompat};
+use tracing::{debug, error};
 
 use super::super::oauth::TwitchOauth;
 use crate::twitch::{
@@ -23,7 +24,12 @@ pub async fn handle_send_message(context: &TwitchWebsocketContext, message: Stri
 
     let new_message = NewTwitchMessage::new(channel_id.clone(), user_id.clone(), message);
 
-    send_twitch_message(&twitch_client, new_message).await?;
+    let response = send_twitch_message(&twitch_client, new_message).await?;
+    if response.is_sent() && !response.dropped() {
+        debug!("Sent message, got response: {:?}", response);
+    } else {
+        error!("Message failed to send: {:?}", response);
+    }
 
     Ok(())
 }

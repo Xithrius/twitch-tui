@@ -1,6 +1,7 @@
 use color_eyre::{Result, eyre::ContextCompat};
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
+use tracing::error;
 
 use super::TWITCH_API_BASE_URL;
 
@@ -27,6 +28,24 @@ impl NewTwitchMessage {
 pub struct TwitchNewMessageResponse {
     message_id: String,
     is_sent: bool,
+    drop_reason: Option<TwitchMessageDropReason>,
+}
+
+impl TwitchNewMessageResponse {
+    pub const fn is_sent(&self) -> bool {
+        self.is_sent
+    }
+
+    pub const fn dropped(&self) -> bool {
+        self.drop_reason.is_some()
+    }
+}
+
+#[derive(Deserialize, Serialize, Debug, Clone)]
+pub struct TwitchMessageDropReason {
+    // TODO: Make this an enum, similar to [`subscriptions::Subscription`]
+    code: String,
+    message: String,
 }
 
 #[derive(Deserialize, Serialize, Debug, Clone)]
@@ -47,7 +66,8 @@ pub async fn send_twitch_message(
         .post(url)
         .json(&new_message)
         .send()
-        .await?
+        .await
+        .inspect_err(|e| error!("Failed request message send: {:?}", e))?
         .error_for_status()?
         .json::<TwitchNewMessageResponseList>()
         .await?
