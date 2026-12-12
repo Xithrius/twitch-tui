@@ -281,10 +281,6 @@ impl App {
                 }
             }
             InternalEvent::SwitchState(state) => {
-                if self.state == State::Normal {
-                    self.clear_messages();
-                }
-
                 self.set_state(state.clone());
             }
             InternalEvent::OpenStream(channel) => {
