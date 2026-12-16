@@ -14,7 +14,7 @@ pub struct ReceivedTwitchMessageMetadata {
 pub struct ReceivedTwitchMessageSession {
     connected_at: String,
     id: String,
-    keepalive_timeout_seconds: usize,
+    keepalive_timeout_seconds: Option<usize>,
     reconnect_url: Option<String>,
     recovery_url: Option<String>,
     status: String,

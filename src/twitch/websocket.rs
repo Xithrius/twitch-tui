@@ -149,11 +149,11 @@ impl TwitchWebsocketThread {
                 }
                 Some(message) = stream.next() => {
                     match message {
-                        Ok(msg) => if let Err(err) = self.handle_websocket_stream_message(msg).await {
-                            error!("Failed to handle websocket message: {err}");
+                        Ok(msg) => if let Err(err) = self.handle_websocket_stream_message(msg.clone()).await {
+                            error!("Failed to handle websocket message: {msg:?} - {err:?}");
                         },
                         Err(err) => {
-                            error!("Twitch connection error encountered: {err}, attempting to reconnect.");
+                            error!("Twitch connection error encountered: {err:?}, attempting to reconnect.");
                         }
                     }
                 }
